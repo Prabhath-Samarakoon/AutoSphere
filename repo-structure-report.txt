@@ -1,0 +1,85 @@
+Repository: AutoSphere
+Generated: 2026-06-18
+
+Full Folder Structure:
+- AGENTS.md
+- App.js
+- app.json
+- CLAUDE.md
+- LICENSE
+- package.json
+- package-lock.json
+- README.md
+- tsconfig.json
+- .gitignore
+- .claude/settings.json
+- .vscode/settings.json
+- .vscode/extensions.json
+- scripts/
+  - reset-project.js
+- assets/
+  - expo.icon/
+    - icon.json
+    - Assets/
+      - grid.png
+      - expo-symbol 2.svg
+  - images/
+    - android-icon-monochrome.png
+    - android-icon-foreground.png
+    - android-icon-background.png
+    - expo-badge.png
+    - expo-badge-white.png
+    - expo-logo.png
+    - react-logo.png
+    - logo-glow.png
+    - icon.png
+    - favicon.png
+    - react-logo@3x.png
+    - react-logo@2x.png
+    - splash-icon.png
+    - tutorial-web.png
+    - tabIcons/
+      - home@3x.png
+      - home@2x.png
+      - home.png
+      - explore@3x.png
+      - explore@2x.png
+      - explore.png
+- src/
+  - navigation/
+    - AppNavigator.js
+  - screens/
+    - Auth/
+      - LoginScreen.js
+      - RegisterScreen.js
+    - Customer/
+      - HomeScreen.js
+
+Report Summary:
+- Total files found: 41
+- Top-level directories: assets, src, scripts, .vscode, .claude
+- Key files: package.json, App.js, AppNavigator.js, README.md
+- Code files: App.js, scripts/reset-project.js, src/navigation/AppNavigator.js, src/screens/Auth/LoginScreen.js, src/screens/Auth/RegisterScreen.js, src/screens/Customer/HomeScreen.js
+- Config files: package.json, package-lock.json, tsconfig.json, app.json, .vscode settings, .claude settings
+- Assets: 20+ images under assets/ (icons, logos, tab icons, splash)
+- Documentation: README.md, AGENTS.md, CLAUDE.md
+
+package.json metadata (summary):
+- name: autosphere
+- version: 1.0.0
+- main: expo/AppEntry.js
+- scripts: start, reset-project, android, ios, web, lint
+- dependencies: ~25 (notable: expo ~56.x, react 19.2.3, react-native 0.85.3, axios, react-native-maps)
+- devDependencies: @types/react ~19.2.2, typescript ~6.0.3
+
+Notable observations:
+- Expo React Native app (Expo SDK ~56).
+- Project includes TypeScript devDependency but source files are JavaScript.
+- Asset naming includes a filename with a space: "expo-symbol 2.svg" — consider renaming to avoid shell issues.
+- Some expected directories like `src/components`, `src/services`, `src/hooks` exist in workspace but contained no discovered files; verify if files are missing or intentionally empty.
+
+Suggested next actions:
+- Run `npm install` and `expo start` locally to verify the app boots.
+- Optionally produce a CSV of files or generate a tree text file with deeper detail.
+
+End of report.
