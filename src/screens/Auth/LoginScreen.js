@@ -1,17 +1,15 @@
-import { View, Text, Button, StyleSheet } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-export default function LoginScreen({ navigation }) {
+import Screen from '../../components/Screen/Screen';
+import { Colors, Typography } from '../../theme';
+
+export default function LoginScreen() {
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Login Screen</Text>
-      <View style={styles.buttons}>
-        <Button
-          title="Go to Register"
-          onPress={() => navigation.navigate('Register')}
-        />
-        <Button title="Login" onPress={() => navigation.navigate('Home')} />
+    <Screen>
+      <View style={styles.container}>
+        <Text style={styles.title}>Login Screen</Text>
       </View>
-    </View>
+    </Screen>
   );
 }
 
@@ -20,16 +18,10 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
-    marginBottom: 24,
-  },
-  buttons: {
-    width: '100%',
-    maxWidth: 280,
-    gap: 12,
+    fontSize: Typography.fontSize.xxl,
+    fontWeight: Typography.fontWeight.semiBold,
+    color: Colors.secondary,
   },
 });
