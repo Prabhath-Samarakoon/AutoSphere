@@ -1,0 +1,151 @@
+import { StyleSheet } from 'react-native';
+import { Colors, Spacing, Typography } from '../../theme';
+
+export const styles = StyleSheet.create({
+  screen: {
+    padding: 0,
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  listContent: {
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
+  },
+  customHeader: {
+    paddingHorizontal: 0,
+    paddingTop: Spacing.xl,
+    paddingBottom: Spacing.md,
+    backgroundColor: 'transparent',
+  },
+  headerTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: Spacing.md,
+  },
+  backButton: {
+    padding: Spacing.xs,
+    marginLeft: -Spacing.xs,
+  },
+  heroContainer: {
+    marginBottom: Spacing.md,
+  },
+  headerTitle: {
+    fontSize: 28,
+    fontWeight: Typography.fontWeight.bold,
+    color: '#0D1117',
+    marginBottom: 4,
+  },
+  headerSubtitle: {
+    fontSize: Typography.fontSize.md,
+    color: Colors.gray,
+    fontWeight: Typography.fontWeight.regular,
+  },
+  routeContainer: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 20,
+    paddingVertical: Spacing.md,
+    paddingHorizontal: Spacing.md,
+    marginBottom: Spacing.xl,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 3,
+  },
+  routeConnector: {
+    position: 'absolute',
+    left: 39,
+    top: 40,
+    bottom: 40,
+    width: 2,
+    backgroundColor: '#E5E7EB',
+    zIndex: 1,
+  },
+  locationField: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    zIndex: 2,
+    minHeight: 48,
+  },
+  fieldDivider: {
+    height: 1,
+    backgroundColor: '#F1F5F9',
+    marginLeft: 56,
+    marginVertical: Spacing.sm,
+  },
+  circleIconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginRight: Spacing.md,
+  },
+  pickupDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#9CA3AF',
+  },
+  destinationSquare: {
+    width: 8,
+    height: 8,
+    backgroundColor: Colors.primary,
+  },
+  fieldDetails: {
+    flex: 1,
+    justifyContent: 'center',
+  },
+  fieldLabel: {
+    fontSize: Typography.fontSize.md,
+    fontWeight: Typography.fontWeight.semiBold,
+    color: '#0D1117',
+  },
+  searchBar: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  searchInputContainer: {
+    flex: 1,
+    marginBottom: 0,
+  },
+  searchTextInput: {
+    backgroundColor: 'transparent',
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    height: 48,
+    fontSize: Typography.fontSize.lg,
+    fontWeight: Typography.fontWeight.bold,
+    color: '#0D1117',
+  },
+  sectionHeader: {
+    marginTop: Spacing.md,
+    marginBottom: Spacing.md,
+    paddingHorizontal: Spacing.xs,
+  },
+  sectionTitle: {
+    fontSize: Typography.fontSize.lg,
+    fontWeight: Typography.fontWeight.bold,
+    color: '#0D1117',
+  },
+  footer: {
+    padding: Spacing.xl,
+    paddingTop: Spacing.lg,
+    backgroundColor: '#FFFFFF',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.05,
+    shadowRadius: 16,
+    elevation: 8,
+    borderTopWidth: 1,
+    borderTopColor: '#F1F5F9',
+  },
+  continueButton: {
+    width: '100%',
+    paddingVertical: 16,
+    borderRadius: 16,
+  },
+});

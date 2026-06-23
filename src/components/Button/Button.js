@@ -1,4 +1,4 @@
-import { Pressable, Text } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 
 import { styles, variantStyles } from './Button.styles';
 
@@ -7,6 +7,9 @@ export default function Button({
   onPress,
   variant = 'primary',
   disabled = false,
+  rightIcon,
+  style,
+  ...rest
 }) {
   const isDisabled = disabled || variant === 'disabled';
   const activeVariant = isDisabled ? 'disabled' : variant;
@@ -14,11 +17,20 @@ export default function Button({
 
   return (
     <Pressable
-      style={[styles.button, button]}
+      style={({ pressed }) => [
+        styles.button,
+        button,
+        style,
+        pressed && !isDisabled && styles.pressed,
+      ]}
       onPress={onPress}
       disabled={isDisabled}
+      {...rest}
     >
-      <Text style={[styles.text, text]}>{title}</Text>
+      <View style={styles.contentRow}>
+        <Text style={[styles.text, text]}>{title}</Text>
+        {rightIcon && <View style={styles.iconContainer}>{rightIcon}</View>}
+      </View>
     </Pressable>
   );
 }

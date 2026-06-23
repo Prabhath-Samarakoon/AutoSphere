@@ -1,18 +1,25 @@
 import { StyleSheet } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '../../theme';
+import { Colors, Spacing, Typography, Radius } from '../../theme';
 
 export const styles = StyleSheet.create({
   button: {
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
+    borderRadius: Radius.round,
     paddingHorizontal: Spacing.lg,
-    minHeight: Spacing.hero,
+    height: 56,
+  },
+  pressed: {
+    opacity: 0.85,
   },
   primary: {
     backgroundColor: Colors.primary,
+    shadowColor: Colors.primary,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   secondary: {
     backgroundColor: Colors.secondary,
@@ -45,7 +52,16 @@ export const styles = StyleSheet.create({
     color: Colors.white,
   },
   disabledText: {
-    color: Colors.gray,
+    color: '#374151',
+    fontWeight: '700',
+  },
+  contentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconContainer: {
+    marginLeft: Spacing.sm,
   },
 });
 

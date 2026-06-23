@@ -1,21 +1,22 @@
 import { StyleSheet } from 'react-native';
 
-import { Colors, Radius, Spacing, Typography } from '../../theme';
+import { Radius, Spacing, Typography } from '../../theme';
 
 export const styles = StyleSheet.create({
   container: {
     marginBottom: Spacing.lg,
   },
   input: {
-    backgroundColor: Colors.white,
+    backgroundColor: 'rgba(255, 255, 255, 0.10)',
     borderWidth: 1,
-    borderColor: Colors.grayLight,
+    borderColor: 'rgba(255, 255, 255, 0.20)',
     borderRadius: Radius.md,
-    paddingVertical: Spacing.md,
     paddingHorizontal: Spacing.lg,
     fontSize: Typography.fontSize.md,
     fontWeight: Typography.fontWeight.regular,
-    color: Colors.black,
-    minHeight: Spacing.hero,
+    color: '#111827',
+    height: Spacing.hero,
+    paddingVertical: 0,
+    textAlignVertical: 'center',
   },
 });

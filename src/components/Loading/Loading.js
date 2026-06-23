@@ -11,10 +11,10 @@ const styles = StyleSheet.create({
   },
 });
 
-export default function Loading() {
+export default function Loading({ size = "large", color = Colors.primary, style }) {
   return (
-    <View style={styles.container}>
-      <ActivityIndicator size="large" color={Colors.primary} />
+    <View style={[styles.container, style]}>
+      <ActivityIndicator size={size} color={color} />
     </View>
   );
 }
