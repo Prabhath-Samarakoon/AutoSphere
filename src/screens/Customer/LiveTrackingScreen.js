@@ -1,13 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { View, Image, TouchableOpacity, Text, Modal } from 'react-native';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, StyleSheet, TouchableOpacity, Text, Modal } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import MapView, { Marker, Polyline } from '../../components/MapView';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
-  withTiming,
   withSpring,
 } from 'react-native-reanimated';
-import Svg, { Polyline } from 'react-native-svg';
 
 import { styles } from './LiveTrackingScreen.styles';
 import { Colors } from '../../theme';
@@ -15,23 +14,28 @@ import MapMarker from '../../components/MapMarker';
 import DriverBottomSheet from '../../components/DriverBottomSheet';
 import { DRIVER } from '../../data/driver';
 
-const mapBackground = require('../../../assets/images/map_background.png');
-
-// Path simulation coordinates in percentages of the container size (Colombo simulation)
+// Real GPS route path coordinates in Colombo, Sri Lanka
 const DRIVER_ROUTE = [
-  { x: 18, y: 72, heading: 40 },    // Start location (Wellawatte area)
-  { x: 26, y: 66, heading: 40 },    
-  { x: 34, y: 56, heading: 50 },    
-  { x: 44, y: 48, heading: 90 },    
-  { x: 54, y: 44, heading: 90 },    // Point 4: Pickup Location (Colombo City Center)
-  { x: 62, y: 38, heading: 110 },   
-  { x: 72, y: 30, heading: 110 },   
-  { x: 80, y: 22, heading: 60 },    
-  { x: 86, y: 15, heading: 30 }     // Point 8: Destination (Galle Face Green)
+  { latitude: 6.8781, longitude: 79.8601, heading: 40 }, // 0: Wellawatte (Start)
+  { latitude: 6.8850, longitude: 79.8610, heading: 40 }, // 1
+  { latitude: 6.8950, longitude: 79.8625, heading: 50 }, // 2
+  { latitude: 6.9050, longitude: 79.8610, heading: 90 }, // 3
+  { latitude: 6.9152, longitude: 79.8577, heading: 90 }, // 4: Colombo City Center (Pickup)
+  { latitude: 6.9200, longitude: 79.8510, heading: 110 }, // 5
+  { latitude: 6.9230, longitude: 79.8460, heading: 110 }, // 6
+  { latitude: 6.9250, longitude: 79.8420, heading: 60 }, // 7
+  { latitude: 6.9271, longitude: 79.8402, heading: 30 }  // 8: Galle Face Green (Destination)
 ];
 
 const PICKUP_INDEX = 4;
 const DESTINATION_INDEX = 8;
+
+const INITIAL_REGION = {
+  latitude: 6.9026,
+  longitude: 79.8502,
+  latitudeDelta: 0.08,
+  longitudeDelta: 0.08,
+};
 
 export default function LiveTrackingScreen({ route, navigation }) {
   const destination = route.params?.destination || 'Galle Face Green';
@@ -43,67 +47,72 @@ export default function LiveTrackingScreen({ route, navigation }) {
   };
   const totalFare = route.params?.totalFare || 700;
   const driver = route.params?.driver || DRIVER;
+  const distanceParam = route.params?.distance || '8.4 km';
 
-  const [mapSize, setMapSize] = useState({ width: 0, height: 0 });
+  const mapRef = useRef(null);
   const [currentPathIndex, setCurrentPathIndex] = useState(0);
+  const [driverCoords, setDriverCoords] = useState(DRIVER_ROUTE[0]);
   const [rideStatus, setRideStatus] = useState('DRIVER_ARRIVING');
   const [showCompletionModal, setShowCompletionModal] = useState(false);
   const [showCancelModal, setShowCancelModal] = useState(false);
 
-  // Shared values for smooth driver position and heading animations
-  const driverX = useSharedValue(DRIVER_ROUTE[0].x);
-  const driverY = useSharedValue(DRIVER_ROUTE[0].y);
-  const driverHeading = useSharedValue(DRIVER_ROUTE[0].heading);
-  
   // Shared value for modal animation
   const modalScale = useSharedValue(0.5);
   const cancelModalScale = useSharedValue(0.5);
 
-  const handleMapLayout = (event) => {
-    const { width, height } = event.nativeEvent.layout;
-    setMapSize({ width, height });
-  };
-
-  // Synchronize driver positions using shared values
-  useEffect(() => {
-    driverX.value = withTiming(DRIVER_ROUTE[currentPathIndex].x, { duration: 1500 });
-    driverY.value = withTiming(DRIVER_ROUTE[currentPathIndex].y, { duration: 1500 });
-    driverHeading.value = withTiming(DRIVER_ROUTE[currentPathIndex].heading, { duration: 1500 });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentPathIndex]);
-
-  // Main driving path indexing loop
+  // Main driving path indexing loop with LERP smooth animation
   useEffect(() => {
     let timer;
+    let startTime = Date.now();
+    const duration = 2000; // time to travel between waypoints
 
-    if (rideStatus === 'DRIVER_ARRIVING') {
-      timer = setInterval(() => {
-        setCurrentPathIndex((prev) => {
-          const next = prev + 1;
-          if (next >= PICKUP_INDEX) {
-            setRideStatus('ARRIVED');
-            clearInterval(timer);
-            return PICKUP_INDEX;
+    if (rideStatus === 'DRIVER_ARRIVING' || rideStatus === 'IN_TRIP') {
+      const startIndex = currentPathIndex;
+      const targetIndex = rideStatus === 'DRIVER_ARRIVING' ? PICKUP_INDEX : DESTINATION_INDEX;
+
+      if (startIndex < targetIndex) {
+        timer = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          const t = Math.min(elapsed / duration, 1);
+
+          const start = DRIVER_ROUTE[startIndex];
+          const end = DRIVER_ROUTE[startIndex + 1];
+
+          if (start && end) {
+            const lat = start.latitude + (end.latitude - start.latitude) * t;
+            const lng = start.longitude + (end.longitude - start.longitude) * t;
+            const heading = start.heading + (end.heading - start.heading) * t;
+
+            setDriverCoords({ latitude: lat, longitude: lng, heading });
           }
-          return next;
-        });
-      }, 2000);
-    } else if (rideStatus === 'IN_TRIP') {
-      timer = setInterval(() => {
-        setCurrentPathIndex((prev) => {
-          const next = prev + 1;
-          if (next >= DESTINATION_INDEX) {
-            setRideStatus('COMPLETED');
+
+          if (t >= 1) {
             clearInterval(timer);
-            return DESTINATION_INDEX;
+            setCurrentPathIndex(startIndex + 1);
+            if (startIndex + 1 === PICKUP_INDEX && rideStatus === 'DRIVER_ARRIVING') {
+              setRideStatus('ARRIVED');
+            } else if (startIndex + 1 === DESTINATION_INDEX && rideStatus === 'IN_TRIP') {
+              setRideStatus('COMPLETED');
+            }
           }
-          return next;
-        });
-      }, 2000);
+        }, 50); // 50ms interval for smooth movement
+      }
     }
 
     return () => clearInterval(timer);
-  }, [rideStatus]);
+  }, [currentPathIndex, rideStatus]);
+
+  // Camera follow effect centering on driver coordinate changes
+  useEffect(() => {
+    if (mapRef.current && driverCoords) {
+      mapRef.current.animateToRegion({
+        latitude: driverCoords.latitude,
+        longitude: driverCoords.longitude,
+        latitudeDelta: INITIAL_REGION.latitudeDelta,
+        longitudeDelta: INITIAL_REGION.longitudeDelta,
+      }, 1000);
+    }
+  }, [currentPathIndex]);
 
   // Handle stage transition timers
   useEffect(() => {
@@ -122,9 +131,9 @@ export default function LiveTrackingScreen({ route, navigation }) {
     }
   }, [rideStatus, modalScale]);
 
-  // Compute live metrics dynamically during render (removes setState in effect warnings)
+  // Compute live metrics dynamically during render
   let eta = '4 mins';
-  let distance = '1.6 km';
+  let distance = distanceParam;
 
   if (rideStatus === 'DRIVER_ARRIVING') {
     const stepsLeft = PICKUP_INDEX - currentPathIndex;
@@ -154,16 +163,6 @@ export default function LiveTrackingScreen({ route, navigation }) {
     cancelModalScale.value = withSpring(1, { damping: 15 });
   };
 
-  // Reanimated style to absolute-position the driver marker wrapper
-  const animatedDriverStyle = useAnimatedStyle(() => {
-    if (!mapSize.width || !mapSize.height) return { opacity: 0 };
-    return {
-      left: (driverX.value * mapSize.width) / 100 - 22,
-      top: (driverY.value * mapSize.height) / 100 - 22,
-      opacity: 1,
-    };
-  });
-
   const animatedModalStyle = useAnimatedStyle(() => {
     return {
       transform: [{ scale: modalScale.value }],
@@ -176,89 +175,52 @@ export default function LiveTrackingScreen({ route, navigation }) {
     };
   });
 
-  const getStaticMarkerStyle = (index) => {
-    if (!mapSize.width || !mapSize.height) return { opacity: 0 };
-    return {
-      left: (DRIVER_ROUTE[index].x * mapSize.width) / 100 - 22,
-      top: (DRIVER_ROUTE[index].y * mapSize.height) / 100 - 22,
-      opacity: 1,
-    };
-  };
-
-  // SVG coordinate route string generators
-  const getSvgPoints = () => {
-    if (!mapSize.width || !mapSize.height) return '';
-    return DRIVER_ROUTE.map(p => `${(p.x * mapSize.width) / 100},${(p.y * mapSize.height) / 100}`).join(' ');
-  };
-
-  const getSvgRemainingPoints = () => {
-    if (!mapSize.width || !mapSize.height) return '';
-    const remaining = DRIVER_ROUTE.slice(currentPathIndex);
-    return remaining.map(p => `${(p.x * mapSize.width) / 100},${(p.y * mapSize.height) / 100}`).join(' ');
-  };
-
   return (
     <View style={styles.container}>
       {/* Map Layout */}
-      <View style={styles.mapContainer} onLayout={handleMapLayout}>
-        <Image source={mapBackground} style={styles.mapImage} resizeMode="cover" />
+      <View style={styles.mapContainer}>
+        <MapView
+          ref={mapRef}
+          style={StyleSheet.absoluteFillObject}
+          initialRegion={INITIAL_REGION}
+        >
+          {/* Route Polyline (Full path background) */}
+          <Polyline
+            coordinates={DRIVER_ROUTE}
+            fillColor="none"
+            strokeColor="rgba(71, 85, 105, 0.3)"
+            strokeWidth={4}
+          />
 
-        {mapSize.width > 0 && mapSize.height > 0 && (
-          <>
-            {/* SVG Path Route Lines */}
-            <Svg style={styles.svgOverlay}>
-              {/* Full Route Glow Shadow */}
-              <Polyline
-                points={getSvgPoints()}
-                fill="none"
-                stroke="rgba(249, 115, 22, 0.15)"
-                strokeWidth={8}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Complete Base Route Line */}
-              <Polyline
-                points={getSvgPoints()}
-                fill="none"
-                stroke="rgba(71, 85, 105, 0.3)"
-                strokeWidth={4}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              {/* Remaining Active Path Line (Glowing Neon Orange) */}
-              <Polyline
-                points={getSvgRemainingPoints()}
-                fill="none"
-                stroke={Colors.primary}
-                strokeWidth={4}
-                strokeDasharray="6, 4"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
+          {/* Remaining route Polyline (Neon Orange) */}
+          <Polyline
+            coordinates={DRIVER_ROUTE.slice(currentPathIndex)}
+            fillColor="none"
+            strokeColor={Colors.primary}
+            strokeWidth={4}
+            lineDashPattern={[6, 4]}
+          />
 
-            {/* Static Markers */}
-            {/* 1. Pickup Marker (Green) */}
-            <MapMarker
-              type="pickup"
-              style={getStaticMarkerStyle(PICKUP_INDEX)}
-            />
+          {/* 1. Pickup Marker (Green) */}
+          <Marker coordinate={DRIVER_ROUTE[PICKUP_INDEX]} anchor={{ x: 0.5, y: 0.5 }}>
+            <MapMarker type="pickup" />
+          </Marker>
 
-            {/* 2. Destination Marker (Red) */}
-            <MapMarker
-              type="destination"
-              style={getStaticMarkerStyle(DESTINATION_INDEX)}
-            />
+          {/* 2. Destination Marker (Red) */}
+          <Marker coordinate={DRIVER_ROUTE[DESTINATION_INDEX]} anchor={{ x: 0.5, y: 0.5 }}>
+            <MapMarker type="destination" />
+          </Marker>
 
-            {/* Animated Driver Marker (Pulsing Orange) */}
-            <Animated.View style={[styles.markerOverlay, animatedDriverStyle]}>
-              <MapMarker
-                type="driver"
-                heading={driverHeading}
-              />
-            </Animated.View>
-          </>
-        )}
+          {/* Animated Driver Marker (Pulsing Orange) */}
+          <Marker 
+            coordinate={driverCoords} 
+            anchor={{ x: 0.5, y: 0.5 }}
+            rotation={driverCoords.heading}
+            flat={true}
+          >
+            <MapMarker type="driver" heading={driverCoords.heading} />
+          </Marker>
+        </MapView>
       </View>
 
       {/* Floating Header Card */}
@@ -326,6 +288,7 @@ export default function LiveTrackingScreen({ route, navigation }) {
                   selectedVehicle: selectedVehicle,
                   totalFare: totalFare,
                   driver: driver,
+                  distance: distanceParam,
                 });
               }}
             >

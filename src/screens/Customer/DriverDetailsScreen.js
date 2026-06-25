@@ -70,6 +70,9 @@ export default function DriverDetailsScreen({ route, navigation }) {
       selectedVehicle: selectedVehicle,
       totalFare: totalFare,
       driver: dynamicDriver,
+      distance: route.params?.distance || '8.4 km',
+      pickupCoords: route.params?.pickupCoords,
+      destinationCoords: route.params?.destinationCoords,
     });
   };
 

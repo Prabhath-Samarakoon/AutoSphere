@@ -27,13 +27,17 @@ export default function FareScreen({ route, navigation }) {
     icon: 'car',
   };
 
+  const distanceStr = route.params?.distance || '8.4 km';
+  const distanceVal = parseFloat(distanceStr) || 8.4;
+
   const parsePrice = (priceStr) => {
     if (!priceStr) return 700;
     const num = parseInt(priceStr.replace(/[^0-9]/g, ''), 10);
     return isNaN(num) ? 700 : num;
   };
 
-  const totalFare = parsePrice(selectedVehicle.price);
+  const basePriceValue = parsePrice(selectedVehicle.price);
+  const totalFare = Math.max(Math.round(basePriceValue * (distanceVal / 8.4)), 100);
   const baseFare = Math.round(totalFare * 0.4);
   const distanceCost = Math.round(totalFare * 0.5);
   const serviceFee = totalFare - baseFare - distanceCost;
@@ -44,6 +48,9 @@ export default function FareScreen({ route, navigation }) {
       pickup: pickup,
       selectedVehicle: selectedVehicle,
       totalFare: totalFare,
+      distance: distanceStr,
+      pickupCoords: route.params?.pickupCoords,
+      destinationCoords: route.params?.destinationCoords,
     });
   };
 
@@ -103,7 +110,7 @@ export default function FareScreen({ route, navigation }) {
           <View style={styles.statsRow}>
             <View style={styles.statBlock}>
               <Text style={styles.statLabel}>Distance</Text>
-              <Text style={styles.statValue}>8.4 km</Text>
+              <Text style={styles.statValue}>{distanceStr}</Text>
             </View>
             <View style={styles.statDivider} />
             <View style={styles.statBlock}>

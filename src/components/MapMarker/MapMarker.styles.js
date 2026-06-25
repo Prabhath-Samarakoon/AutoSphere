@@ -4,7 +4,6 @@ import { Colors, Radius, Shadows } from '../../theme';
 
 export const styles = StyleSheet.create({
   outerContainer: {
-    position: 'absolute',
     width: 44,
     height: 44,
     alignItems: 'center',

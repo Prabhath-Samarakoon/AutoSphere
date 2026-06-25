@@ -55,6 +55,9 @@ export default function SearchingDriverScreen({ route, navigation }) {
         pickup: pickup,
         selectedVehicle: selectedVehicle,
         totalFare: totalFare,
+        distance: route.params?.distance || '8.4 km',
+        pickupCoords: route.params?.pickupCoords,
+        destinationCoords: route.params?.destinationCoords,
       });
     }, 7800);
 

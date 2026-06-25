@@ -15,4 +15,9 @@ const Shadows = {
   },
 };
 
+Shadows.sm = Shadows.small;
+Shadows.md = Shadows.medium;
+Shadows.lg = Shadows.medium;
+
 export default Shadows;
+

@@ -326,11 +326,19 @@ export default function CustomerHomeScreen({ navigation }) {
               <Text style={styles.heroUserName}>{userName}</Text>
             </View>
             <View style={styles.heroActions}>
-              <TouchableOpacity style={styles.heroIconBtn} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={styles.heroIconBtn}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate('Notification')}
+              >
                 <Ionicons name="notifications-outline" size={20} color="#FFF" />
                 <View style={styles.notifBadge} />
               </TouchableOpacity>
-              <TouchableOpacity style={styles.heroAvatar} activeOpacity={0.8}>
+              <TouchableOpacity
+                style={styles.heroAvatar}
+                activeOpacity={0.8}
+                onPress={() => navigation.navigate('CustomerProfile')}
+              >
                 <Text style={styles.heroAvatarText}>P</Text>
               </TouchableOpacity>
             </View>

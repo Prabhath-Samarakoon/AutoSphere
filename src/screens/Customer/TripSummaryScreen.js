@@ -21,7 +21,9 @@ export default function TripSummaryScreen({ route, navigation }) {
   };
   const totalFare = route.params?.totalFare || 700;
   const driver = route.params?.driver || DRIVER;
+  const distance = route.params?.distance || '5.0 km';
 
+  const discountVal = route.params?.discount || 0;
   const baseFare = Math.round(totalFare * 0.4);
   const distanceCost = Math.round(totalFare * 0.5);
   const serviceFee = totalFare - baseFare - distanceCost;
@@ -88,7 +90,7 @@ export default function TripSummaryScreen({ route, navigation }) {
                 <View style={styles.statIconContainer}>
                   <Ionicons name="navigate" size={18} color={Colors.primary} />
                 </View>
-                <Text style={styles.statValue}>4.2 km</Text>
+                <Text style={styles.statValue}>{distance}</Text>
                 <Text style={styles.statLabel}>Distance</Text>
               </View>
               <View style={styles.statBox}>
@@ -133,11 +135,14 @@ export default function TripSummaryScreen({ route, navigation }) {
               <Text style={styles.paymentBadgeText}>Paid Successfully</Text>
             </View>
             
-            <PriceRow title="Base Fare" price={`Rs.${baseFare}`} />
-            <PriceRow title="Distance Fee" price={`Rs.${distanceCost}`} />
-            <PriceRow title="Service Fee" price={`Rs.${serviceFee}`} />
+            {baseFare > 0 && <PriceRow label="Base Fare" value={`Rs. ${baseFare}`} />}
+            {distanceCost > 0 && <PriceRow label="Distance Charge" value={`Rs. ${distanceCost}`} />}
+            {serviceFee > 0 && <PriceRow label="Service Fee" value={`Rs. ${serviceFee}`} />}
+            {discountVal > 0 && <PriceRow label="Discount" value={`-Rs. ${discountVal}`} />}
             
-            <View style={styles.divider} />
+            {(baseFare > 0 || distanceCost > 0 || serviceFee > 0 || discountVal > 0) && (
+              <View style={styles.divider} />
+            )}
             
             <View style={styles.totalRow}>
               <Text style={styles.totalLabel}>Total</Text>

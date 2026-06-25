@@ -10,7 +10,6 @@ import {
   View,
   Keyboard,
   TouchableWithoutFeedback,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -55,7 +54,7 @@ export default function LoginScreen({ navigation }) {
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      navigation.replace('CustomerHome');
+      navigation.replace('RoleSelection');
     }, 1000);
   };
 
@@ -162,9 +161,9 @@ export default function LoginScreen({ navigation }) {
                     </View>
 
                     <Pressable
-                      style={styles.forgotPassword}
-                      onPress={() => Alert.alert('Coming Soon')}
-                      accessibilityLabel="Forgot password"
+                      style={[styles.forgotPassword, { opacity: 0.5 }]}
+                      disabled={true}
+                      accessibilityLabel="Forgot password (disabled)"
                       hitSlop={Spacing.sm}
                     >
                       <Text style={styles.forgotPasswordText}>

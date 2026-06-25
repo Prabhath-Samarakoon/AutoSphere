@@ -103,6 +103,11 @@ export const styles = StyleSheet.create({
     fontWeight: Typography.fontWeight.semiBold,
     color: '#0D1117',
   },
+  fieldSubLabel: {
+    fontSize: Typography.fontSize.sm - 2,
+    color: Colors.gray,
+    marginTop: 2,
+  },
   searchBar: {
     flex: 1,
     flexDirection: 'row',

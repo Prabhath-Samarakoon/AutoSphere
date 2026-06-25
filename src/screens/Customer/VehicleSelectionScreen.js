@@ -24,6 +24,9 @@ export default function VehicleSelectionScreen({ route, navigation }) {
         navigation.navigate('Fare', {
           destination: route.params.destination,
           pickup: route.params.pickup || 'Current Location',
+          pickupCoords: route.params.pickupCoords,
+          destinationCoords: route.params.destinationCoords,
+          distance: route.params.distance,
           selectedVehicle: selectedVehicle,
         });
       } else {
